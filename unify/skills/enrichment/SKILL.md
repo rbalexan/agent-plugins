@@ -37,11 +37,15 @@ complete.” Share partial rows early if the user asks for them.
 ## Getting a direct job result
 
 - If the client tracks an MCP task, wait for its result.
-- For a standalone `STARTED` response, call `get_enrichment_job` with the
-  returned job ID and kind `PERSON_EMAIL_ASYNC` for email or
-  `PERSON_PHONE_ASYNC` for phone. On `IN_PROGRESS`, wait at least
-  `retryAfterMs` before checking the same job again. `SUCCESS` and `FAILURE`
-  end the lookup.
+- For multiple standalone `STARTED` responses, use `get_enrichment_jobs` if
+  available. Send up to 20 `{ jobId, kind }` entries in `jobs`; email and
+  phone jobs can be checked together. Use `PERSON_EMAIL_ASYNC` for email and
+  `PERSON_PHONE_ASYNC` for phone. Keep completed results and recheck only
+  entries with `IN_PROGRESS` or `LOOKUP_ERROR` after their `retryAfterMs`.
+- For one standalone job, or if bulk get is unavailable, use
+  `get_enrichment_job` with its `jobId` and `kind`. On `IN_PROGRESS`, wait
+  at least `retryAfterMs` before checking it again. For either tool,
+  `SUCCESS` and `FAILURE` end the lookup.
 
 Leave the provider unset for a direct job and describe the desired outcome
 in an agent brief. Naming a provider replaces the workspace waterfall.
