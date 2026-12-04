@@ -10,6 +10,13 @@ use `create_person_email_enrichment_job` for work email and
 `create_person_phone_enrichment_job` for phone when the corresponding tools
 are available.
 
+When both fields are requested, start with work email for each person. As soon
+as that lookup finishes, start the same person’s phone lookup with the original
+identifiers and the returned work email in `input.email`. The email gives phone
+providers another way to match the person. If the lookup returns no email,
+continue with the identifiers you have. For phone-only requests, use any
+supplied email directly.
+
 Use `run_agent` (see `agent-runs`) for company and profile enrichment, personal
 email lookups, and explicit email deliverability verification.
 
@@ -19,6 +26,13 @@ Use the supplied list or page through the source DataTable with
 `load_datatable`. Start one job per person and requested field, in batches
 within the client's concurrency limits. Keep each task or job ID associated
 with its source row and collect results from those same jobs.
+
+Treat completion notifications as updates to the same batch. If the client
+has an editable table, update its cells in place. In chat, collect rows
+silently and send one table after every requested lookup has finished,
+including misses. If a batch is taking a while, group completions into an
+occasional count such as “5 of 5 email lookups complete, 3 of 5 phone lookups
+complete.” Share partial rows early if the user asks for them.
 
 ## Getting a direct job result
 
