@@ -38,7 +38,7 @@ complete.” Share partial rows early if the user asks for them.
 
 - If the client tracks an MCP task, wait for its result.
 - For multiple standalone `STARTED` responses, use `get_enrichment_jobs` if
-  available. Send up to 20 `{ jobId, kind }` entries in `jobs`; email and
+  available. Send up to 100 `{ jobId, kind }` entries in `jobs`; email and
   phone jobs can be checked together. Use `PERSON_EMAIL_ASYNC` for email and
   `PERSON_PHONE_ASYNC` for phone. Keep completed results and recheck only
   entries with `IN_PROGRESS` or `LOOKUP_ERROR` after their `retryAfterMs`.
