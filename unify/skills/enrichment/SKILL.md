@@ -5,10 +5,25 @@ description: Enrichment with Unify; find work emails, phone numbers, firmographi
 
 # Enrichment: adding data to known entities
 
-Enrichment briefs go through `run_agent` (see `agent-runs`). Unify runs managed
-provider waterfalls internally. Don't name a vendor for work emails or phones;
-a named vendor replaces the waterfall instead of adding to it. Describe the
-outcome.
+For a one-off contact lookup, use `create_person_email_enrichment_job` for a
+known person's work email or `create_person_phone_enrichment_job` for their
+phone when the corresponding tool is available.
+
+Use `run_agent` (see `agent-runs`) for bulk and company enrichment, personal
+emails, explicit email deliverability verification, and contact lookups that
+are part of a larger brief or whose direct tool is unavailable.
+
+## Getting a direct job result
+
+- If the client tracks an MCP task, wait for its result.
+- For a standalone `STARTED` response, call `get_enrichment_job` with the
+  returned job ID and kind `PERSON_EMAIL_ASYNC` for email or
+  `PERSON_PHONE_ASYNC` for phone. On `IN_PROGRESS`, wait at least
+  `retryAfterMs` before checking the same job again. `SUCCESS` and `FAILURE`
+  end the lookup.
+
+Leave the provider unset for a direct job and describe the desired outcome
+in an agent brief. Naming a provider replaces the workspace waterfall.
 
 ## Identifying entities in a brief
 
@@ -78,6 +93,6 @@ records.
   enrich a few rows first, review the results with the user, then run the
   remainder. For email and phone a scout is optional, since misses are free;
   use one only to check the hit rate.
-- Results append columns to a DataTable; page with `load_datatable`. If its
-  `metadata.hasActiveJob` is true, enrichment is still filling cells; load it
-  again later rather than reporting empty cells as misses.
+- When an agent run returns a DataTable, page with `load_datatable`. If its
+  `metadata.hasActiveJob` is true, enrichment is still filling cells. Load it
+  again before reporting empty cells as misses.
