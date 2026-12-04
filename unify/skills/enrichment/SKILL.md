@@ -5,13 +5,20 @@ description: Enrichment with Unify; find work emails, phone numbers, firmographi
 
 # Enrichment: adding data to known entities
 
-For a one-off contact lookup, use `create_person_email_enrichment_job` for a
-known person's work email or `create_person_phone_enrichment_job` for their
-phone when the corresponding tool is available.
+For work emails and phone numbers of known people, individually or in batches,
+use `create_person_email_enrichment_job` for work email and
+`create_person_phone_enrichment_job` for phone when the corresponding tools
+are available.
 
-Use `run_agent` (see `agent-runs`) for bulk and company enrichment, personal
-emails, explicit email deliverability verification, and contact lookups that
-are part of a larger brief or whose direct tool is unavailable.
+Use `run_agent` (see `agent-runs`) for company and profile enrichment, personal
+email lookups, and explicit email deliverability verification.
+
+## Bulk contact enrichment
+
+Use the supplied list or page through the source DataTable with
+`load_datatable`. Start one job per person and requested field, in batches
+within the client's concurrency limits. Keep each task or job ID associated
+with its source row and collect results from those same jobs.
 
 ## Getting a direct job result
 
@@ -25,7 +32,7 @@ are part of a larger brief or whose direct tool is unavailable.
 Leave the provider unset for a direct job and describe the desired outcome
 in an agent brief. Naming a provider replaces the workspace waterfall.
 
-## Identifying entities in a brief
+## Identifying entities
 
 Give every identity field you have per entity. Unify uses all of them and fills
 in missing identity fields itself.
@@ -36,8 +43,6 @@ in missing identity fields itself.
   skipped. Use public
   `linkedin.com/in/` URLs, not Sales Navigator links.
 - Company: domain (best) or LinkedIn URL.
-- Bulk: reference an existing DataTable by ID ("enrich every row of table <uuid>
-  with work emails") or paste a short list.
 
 ## What to ask for
 
@@ -71,7 +76,7 @@ on.
 ## Cost control
 
 Contact enrichment bills per field found; misses are free. Other vendor data
-bills per record or per call depending on the source. In bulk briefs, limit
+bills per record or per call depending on the source. For bulk enrichment, limit
 scope: "enrich at most N rows", "email only, skip phones", or "free sources
 only, mark the gaps". "Prefer cheaper providers" lowers the cost of each lookup
 at some loss of coverage; it does not cap the total.
