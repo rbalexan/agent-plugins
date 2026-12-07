@@ -37,17 +37,17 @@ complete.” Share partial rows early if the user asks for them.
 ## Getting a direct job result
 
 - If the client tracks an MCP task, wait for its result.
-- For multiple standalone `STARTED` responses, use `get_enrichment_jobs` if
-  available. Send up to 100 `{ jobId, kind }` entries in `jobs`; email and
-  phone jobs can be checked together. Use `PERSON_EMAIL_ASYNC` for email and
-  `PERSON_PHONE_ASYNC` for phone. Keep completed results and recheck only
-  entries with `NOT_CHECKED`, `IN_PROGRESS`, or `LOOKUP_ERROR` after their
-  `retryAfterMs`. Put `NOT_CHECKED` entries first in the next `jobs` list so
+- For multiple standalone job handles, use `check_jobs` if available. Send
+  up to 100 returned IDs as `jobIds`, including their tool-name prefixes.
+  Email and phone jobs can be checked together. Keep completed results and
+  recheck `not_checked`, `working`, or `lookup_error` jobs after their
+  `pollIntervalMs`. Put `not_checked` jobs first in the next request so
   lookups skipped at the batch deadline get a turn before you retry slow reads.
-- For one standalone job, or if bulk get is unavailable, use
-  `get_enrichment_job` with its `jobId` and `kind`. On `IN_PROGRESS`, wait
-  at least `retryAfterMs` before checking it again. For either tool,
-  `SUCCESS` and `FAILURE` end the lookup.
+- For one standalone job, or if bulk checking is unavailable, use `check_job`
+  with the returned `jobId`. While the job is `working`, wait at least
+  `pollIntervalMs`. A `completed` job has a `result` with `SUCCESS` and the
+  contact data, or `FAILURE` and its reason. Keep a final failure or cancellation
+  with the source row.
 
 Leave the provider unset for a direct job and describe the desired outcome
 in an agent brief. Naming a provider replaces the workspace waterfall.
