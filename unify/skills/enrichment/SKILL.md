@@ -41,7 +41,9 @@ complete.” Share partial rows early if the user asks for them.
   available. Send up to 100 `{ jobId, kind }` entries in `jobs`; email and
   phone jobs can be checked together. Use `PERSON_EMAIL_ASYNC` for email and
   `PERSON_PHONE_ASYNC` for phone. Keep completed results and recheck only
-  entries with `IN_PROGRESS` or `LOOKUP_ERROR` after their `retryAfterMs`.
+  entries with `NOT_CHECKED`, `IN_PROGRESS`, or `LOOKUP_ERROR` after their
+  `retryAfterMs`. Put `NOT_CHECKED` entries first in the next `jobs` list so
+  lookups skipped at the batch deadline get a turn before you retry slow reads.
 - For one standalone job, or if bulk get is unavailable, use
   `get_enrichment_job` with its `jobId` and `kind`. On `IN_PROGRESS`, wait
   at least `retryAfterMs` before checking it again. For either tool,
