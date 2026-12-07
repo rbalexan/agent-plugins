@@ -27,12 +27,14 @@ Use the supplied list or page through the source DataTable with
 within the client's concurrency limits. Keep each task or job ID associated
 with its source row and collect results from those same jobs.
 
-Treat completion notifications as updates to the same batch. If the client
-has an editable table, update its cells in place. In chat, collect rows
-silently and send one table after every requested lookup has finished,
-including misses. If a batch is taking a while, group completions into an
-occasional count such as “5 of 5 email lookups complete, 3 of 5 phone lookups
-complete.” Share partial rows early if the user asks for them.
+Process intermediate task completions silently. Record each result and start
+any dependent lookups as results arrive. Update an editable table in place
+when available.
+
+In chat, send one brief kickoff per batch. If the batch runs long, give at most
+one progress update with counts. Once all requested lookups settle, including
+misses, send a single table with one row per person and only their name and the
+requested fields.
 
 ## Getting a direct job result
 
