@@ -8,14 +8,15 @@ description: Enrichment with Unify; find work emails, phone numbers, firmographi
 For work emails and phone numbers of known people, individually or in batches,
 use `create_person_email_enrichment_job` for work email and
 `create_person_phone_enrichment_job` for phone when the corresponding tools
-are available.
+are available. Use `run_agent` (see `agent-runs`) for each requested field
+whose direct tool is unavailable. Ask for only those fields in the agent brief.
 
 When both fields are requested, start with work email for each person. As soon
 as that lookup finishes, start the same person’s phone lookup with the original
-identifiers and the returned work email in `input.email`. The email gives phone
-providers another way to match the person. If the lookup returns no email,
-continue with the identifiers you have. For phone-only requests, use any
-supplied email directly.
+identifiers and any work email found. Pass the email in `input.email` for the
+direct phone tool or include it in the `run_agent` brief. If both fields use
+`run_agent`, ask for this email-first sequence in one brief. For phone-only
+requests, use any supplied email directly.
 
 Use `run_agent` (see `agent-runs`) for company and profile enrichment, personal
 email lookups, and explicit email deliverability verification.
@@ -23,9 +24,9 @@ email lookups, and explicit email deliverability verification.
 ## Bulk contact enrichment
 
 Use the supplied list or page through the source DataTable with
-`load_datatable`. Start one job per person and requested field, in batches
-within the client's concurrency limits. Keep each task or job ID associated
-with its source row and collect results from those same jobs.
+`load_datatable`. For direct lookups, start one job per person and field, in
+batches within the client's concurrency limits. Keep each task or job ID
+associated with its source rows and collect results from those same jobs.
 
 Process intermediate task completions silently. Record each result and start
 any dependent lookups as results arrive. Update an editable table in place
